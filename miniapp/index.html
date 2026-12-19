@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#17212b">
+  <title>Domotique</title>
+  <link rel="stylesheet" href="style.css?v=20261219c">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="app.js?v=20261219c" defer></script>
+</head>
+<body>
+<main class="app-shell">
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+  <section id="categories-view" class="view" aria-label="Catégories">
+    <div class="hero">
+      <div class="hero-avatar-wrap">
+        <span id="connection-state" class="connection-state" role="status" aria-label="État de connexion"></span>
+        <div class="hero-avatar" aria-hidden="true">
+          <img class="hero-logo" src="jenkins.png" alt="" width="60" height="60">
+        </div>
+      </div>
+      <h1 class="hero-title">Domotique</h1>
+      <p class="hero-description">Pilotez vos actions Homey depuis Telegram.</p>
+    </div>
+    <label class="search-field">
+      <span data-icon="search" aria-hidden="true"></span>
+      <input id="category-search" type="search" placeholder="Rechercher" aria-label="Rechercher une catégorie">
+    </label>
+    <h2 id="categories-heading" class="section-heading">Mes catégories</h2>
+    <ul id="category-list" class="list-card"></ul>
+    <p id="categories-empty" class="empty-state" hidden>Aucune catégorie configurée dans Homey.</p>
+  </section>
+
+  <section id="actions-view" class="view actions-view" aria-labelledby="category-title" hidden>
+    <div class="view-bar">
+      <h2 id="category-title" class="view-title"></h2>
+    </div>
+    <h3 id="readings-heading" class="section-label" hidden>Lectures</h3>
+    <ul id="reading-list" class="list-card" hidden></ul>
+    <h3 id="actions-heading" class="section-label" hidden>Actions</h3>
+    <ul id="action-list" class="list-card"></ul>
+    <p id="actions-empty" class="empty-state" hidden>Aucune action dans cette catégorie.</p>
+  </section>
+
+  <section id="action-view" class="view action-view" aria-labelledby="action-title" hidden>
+    <div class="view-bar">
+      <h2 id="action-title" class="view-title"></h2>
+    </div>
+    <p id="action-category-label" class="section-label"></p>
+    <div id="action-buttons" class="action-buttons">
+      <button id="action-run" class="action-button primary" type="button">
+        <span data-icon="player-play" aria-hidden="true"></span>
+        <span data-label>Lancer</span>
+      </button>
+      <button id="action-schedule" class="action-button secondary" type="button">
+        <span data-icon="clock-plus" aria-hidden="true"></span>
+        <span>Programmer</span>
+      </button>
+    </div>
+    <h3 id="action-schedules-heading" class="section-label">Programmations</h3>
+    <p id="action-schedule-mode-note" class="timezone-note" hidden></p>
+    <ul id="action-schedule-list" class="list-card"></ul>
+    <p id="action-schedule-empty" class="empty-state" hidden>Aucune programmation pour cette action.</p>
+  </section>
+
+  <section id="schedule-category-view" class="view schedule-category-view" aria-labelledby="schedule-category-title" hidden>
+    <div class="view-bar">
+      <h2 id="schedule-category-title" class="view-title">Choisir une catégorie</h2>
+    </div>
+    <ul id="schedule-category-list" class="list-card"></ul>
+    <p id="schedule-category-empty" class="empty-state" hidden>Aucune catégorie configurée dans Homey.</p>
+  </section>
+
+  <section id="schedule-action-view" class="view schedule-action-view" aria-labelledby="schedule-action-title" hidden>
+    <div class="view-bar">
+      <h2 id="schedule-action-title" class="view-title">Choisir une action</h2>
+    </div>
+    <p id="schedule-action-category-label" class="section-label"></p>
+    <ul id="schedule-action-list" class="list-card"></ul>
+    <p id="schedule-action-empty" class="empty-state" hidden>Aucune action dans cette catégorie.</p>
+  </section>
+
+  <section id="schedule-view" class="view schedule-view" aria-labelledby="schedule-title" hidden>
+    <div class="view-bar">
+      <h2 id="schedule-title" class="view-title">Programmer</h2>
+    </div>
+
+    <div class="list-card schedule-summary">
+      <div class="schedule-summary-row">
+        <span id="schedule-action-icon" class="category-icon" aria-hidden="true"></span>
+        <span class="category-copy">
+          <span id="schedule-action-name" class="category-name"></span>
+          <span id="schedule-action-category" class="category-count"></span>
+        </span>
+      </div>
+    </div>
+
+    <form id="schedule-form" novalidate>
+      <span class="field-label">Répétition</span>
+      <div class="segmented" role="group" aria-label="Type de programmation">
+        <button type="button" data-kind="once" aria-pressed="true">Une fois</button>
+        <button type="button" data-kind="daily" aria-pressed="false">Tous les jours</button>
+      </div>
+
+      <div class="field-row">
+        <div id="date-field" class="field-group">
+          <label class="field-label" for="schedule-date">Date</label>
+          <input id="schedule-date" type="date" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="schedule-time">Heure</label>
+          <input id="schedule-time" type="time" step="900" value="07:00" required>
+        </div>
+      </div>
+
+      <p class="timezone-note" id="schedule-single-note" hidden></p>
+      <p class="timezone-note" id="schedule-offset-note" hidden></p>
+      <p class="timezone-note" id="timezone-note"></p>
+      <button id="schedule-submit" class="standalone-submit" type="submit">Programmer</button>
+    </form>
+  </section>
+
+  <div id="image-viewer" class="image-viewer" role="dialog" aria-modal="true" aria-label="Image" hidden>
+    <div class="image-viewer-frame">
+      <img id="image-viewer-img" alt="">
+      <button id="image-viewer-close" class="image-viewer-close" type="button" aria-label="Fermer">×</button>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>
