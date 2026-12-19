@@ -1,23 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="none">
-  <!-- Original butler mascot for Domotique Bot. -->
+  <!-- Original butler mascot inspired by Alfred Pennyworth. -->
   <rect width="120" height="120" fill="#176B5B"/>
-  <path d="M10 120C10 95 30 82 60 82C90 82 110 95 110 120Z" fill="#0F4A40"/>
-  <path d="M48 84L60 100L72 84L66 80L60 90L54 80Z" fill="#F5F7EF"/>
-  <path d="M42 88L57 95L42 102Z" fill="#E9A23B"/>
-  <path d="M78 88L63 95L78 102Z" fill="#E9A23B"/>
-  <circle cx="60" cy="95" r="4.5" fill="#D98E2B"/>
-  <rect x="53" y="74" width="14" height="12" rx="4" fill="#E0B48C"/>
-  <ellipse cx="60" cy="52" rx="24" ry="26" fill="#F2C9A0"/>
-  <path d="M36 52A24 26 0 0 1 84 52C84 44 80 40 74 39C68 38 64 40 60 41C54 42 48 40 44 42C40 44 37 47 36 52Z" fill="#3B2F2A"/>
-  <path d="M36 52C36 57 37 61 39 64L39 50Z" fill="#3B2F2A"/>
-  <path d="M84 52C84 57 83 61 81 64L81 50Z" fill="#3B2F2A"/>
-  <path d="M45 47C48 44 52 44 55 46" stroke="#3B2F2A" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M65 46C68 44 72 44 75 47" stroke="#3B2F2A" stroke-width="2.4" stroke-linecap="round"/>
-  <circle cx="51" cy="55" r="3.2" fill="#2B2B2B"/>
-  <circle cx="69" cy="55" r="3.2" fill="#2B2B2B"/>
-  <circle cx="52" cy="54" r="1" fill="#FFFFFF"/>
-  <circle cx="70" cy="54" r="1" fill="#FFFFFF"/>
-  <path d="M60 57C58 62 58 65 62 65" stroke="#D9A97F" stroke-width="2" stroke-linecap="round"/>
-  <path d="M48 71C52 67 56 67 60 70C64 67 68 67 72 71C68 75 64 75 60 73C56 75 52 75 48 71Z" fill="#3B2F2A"/>
-  <path d="M56 78C58 80 62 80 64 78" stroke="#B5765A" stroke-width="2" stroke-linecap="round"/>
+  <path d="M4 120C4 92 26 78 60 78C94 78 116 92 116 120Z" fill="#1B1B1F"/>
+  <path d="M46 80L60 108L74 80L68 76L60 92L52 76Z" fill="#F5F7EF"/>
+  <path d="M44 82L58 89L44 96Z" fill="#111114"/>
+  <path d="M76 82L62 89L76 96Z" fill="#111114"/>
+  <circle cx="60" cy="89" r="4" fill="#2E2E33"/>
+  <rect x="53" y="70" width="14" height="12" rx="4" fill="#E0B48C"/>
+  <circle cx="38" cy="46" r="4.5" fill="#F2C9A0"/>
+  <circle cx="82" cy="46" r="4.5" fill="#F2C9A0"/>
+  <ellipse cx="60" cy="44" rx="21" ry="23" fill="#F2C9A0"/>
+  <path d="M39 44C39 24 48 16 60 16C72 16 81 24 81 44C81 38 76 34 70 33C66 32 63 36 60 36C57 36 54 32 50 33C44 34 39 38 39 44Z" fill="#E8E8E8"/>
+  <path d="M39 44C39 50 40 54 42 57L42 42Z" fill="#E8E8E8"/>
+  <path d="M81 44C81 50 80 54 78 57L78 42Z" fill="#E8E8E8"/>
+  <path d="M45 39C48 36 52 36 55 38" stroke="#C9C9C9" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M65 38C68 36 72 36 75 39" stroke="#C9C9C9" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="51" cy="46" r="2.8" fill="#2B2B2B"/>
+  <circle cx="69" cy="46" r="2.8" fill="#2B2B2B"/>
+  <circle cx="52" cy="45" r="1" fill="#FFFFFF"/>
+  <circle cx="70" cy="45" r="1" fill="#FFFFFF"/>
+  <circle cx="51" cy="46" r="6.5" stroke="#8A8A8A" stroke-width="1.5" fill="none"/>
+  <circle cx="69" cy="46" r="6.5" stroke="#8A8A8A" stroke-width="1.5" fill="none"/>
+  <path d="M57.5 46L62.5 46" stroke="#8A8A8A" stroke-width="1.5"/>
+  <path d="M60 49C58 54 58 57 62 57" stroke="#D9A97F" stroke-width="2" stroke-linecap="round"/>
+  <path d="M46 62C50 58 56 58 60 61C64 58 70 58 74 62C70 66 64 66 60 64C56 66 50 66 46 62Z" fill="#E8E8E8"/>
+  <path d="M56 69C58 71 62 71 64 69" stroke="#B5765A" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="92" cy="92" rx="13" ry="3.4" fill="#B9BEC4"/>
+  <path d="M81 92C81 83 86 78 92 78C98 78 103 83 103 92Z" fill="#DDE1E6"/>
+  <circle cx="92" cy="76.5" r="2.2" fill="#B9BEC4"/>
+  <path d="M74 96C74 92 77 90 80 90C83 90 85 92 85 95C85 98 82 100 79 100C76 100 74 99 74 96Z" fill="#F5F7EF"/>
+  <path d="M78 90L78 100" stroke="#D6DAE0" stroke-width="1.2"/>
 </svg>
