@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="14 2 92 92" fill="none">
   <!-- Original butler mascot, Jenkins-inspired composition. -->
   <rect width="120" height="120" fill="#176B5B"/>
 
@@ -46,6 +46,6 @@
   <path d="M50 65C54 62 58 62 60 64C62 62 66 62 70 65C66 67 62 67 60 66C58 67 54 67 50 65Z" fill="#EDEDED" stroke="#141414" stroke-width="1.5"/>
 
   <!-- Smile -->
-  <path d="M48 68C52 74 68 74 72 68" stroke="#7A3E28" stroke-width="3" stroke-linecap="round"/>
+  <path d="M52 70C55 73 65 73 68 70" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>
 
 </svg>
