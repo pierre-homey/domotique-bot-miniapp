@@ -185,10 +185,7 @@
   }
 
   function sortCategories(categories) {
-    return [...categories].sort((left, right) => compareText(
-      typeof left?.name === 'string' ? left.name : '',
-      typeof right?.name === 'string' ? right.name : '',
-    ));
+    return [...categories];
   }
 
   function sortActions(actions) {
@@ -656,8 +653,7 @@
         category,
         count: state.actions.filter(action => action.categoryId === category.id && action.schedulable !== false).length,
       }))
-      .filter(entry => entry.count > 0)
-      .sort((left, right) => compareText(left.category.name, right.category.name));
+      .filter(entry => entry.count > 0);
     const empty = byId('schedule-category-empty');
     empty.hidden = categories.length > 0;
     empty.textContent = state.categories.length === 0
