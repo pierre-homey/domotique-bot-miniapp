@@ -177,4 +177,3 @@ GPL-3.0 — voir `LICENSE`.
 ## Crédits
 
 - Icônes : [Tabler Icons](https://tabler.io/icons) (MIT), voir `miniapp/TABLER-LICENSE`.
-- Logo Jenkins : [jenkins.io](https://www.jenkins.io/artwork/).
