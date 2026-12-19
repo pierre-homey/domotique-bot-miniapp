@@ -11,6 +11,8 @@ Il sert la Mini App Telegram et relaie ses appels vers votre Homey. Homey ouvre 
 - Relaie les requêtes HTTP de la Mini App (`/api/app/fr.tools.telegram/*`) vers Homey sur cette connexion.
 - Expose `/status` (`{ "connected": true|false }`) pour vérifier que Homey est bien connecté.
 
+Le dossier `deploy/` contient le service systemd (`alfred-miniapp.service`) et la configuration Nginx (`alfred.verron.fr.conf`) utilisés pour l’hébergement de référence sur la VM Mini App. Ils servent d’exemple pour un déploiement équivalent.
+
 ## Prérequis
 
 - Un serveur ou une VM accessible depuis Internet (VPS, Raspberry Pi, NAS…).

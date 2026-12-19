@@ -1,0 +1,24 @@
+[Unit]
+Description=Domotique Telegram Mini App server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=outscale
+Group=outscale
+WorkingDirectory=/opt/alfred-miniapp
+Environment=MINIAPP_BIND=10.0.1.4
+Environment=MINIAPP_PORT=8787
+Environment=MINIAPP_ROOT=/opt/alfred-miniapp
+EnvironmentFile=/opt/alfred-miniapp/miniapp.env
+ExecStart=/opt/alfred-miniapp/venv/bin/python /opt/alfred-miniapp/miniapp-server.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
