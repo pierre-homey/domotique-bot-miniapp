@@ -11,7 +11,9 @@ Il sert la Mini App Telegram et relaie ses appels vers votre Homey. Homey ouvre 
 - Relaie les requêtes HTTP de la Mini App (`/api/app/fr.tools.telegram/*`) vers Homey sur cette connexion.
 - Expose `/status` (`{ "connected": true|false }`) pour vérifier que Homey est bien connecté.
 
-Le dossier `deploy/` contient le service systemd (`alfred-miniapp.service`) et la configuration Nginx (`alfred.verron.fr.conf`) utilisés pour l’hébergement de référence sur la VM Mini App. Ils servent d’exemple pour un déploiement équivalent.
+Le dossier `deploy/` contient le service systemd (`alfred-miniapp.service`) et la configuration Nginx (`alfred.verron.fr.conf`) utilisés pour l’hébergement de référence sur la VM Mini App. Ils contiennent des valeurs propres à cet hébergement (`alfred.verron.fr`, `10.0.1.4`, `/opt/alfred-miniapp`) ; voir [deploy/README.md](./deploy/README.md). Les exemples génériques restent ci-dessous.
+
+Le contrat entre ce serveur et l’application Homey (préfixe, routes, protocole WebSocket, secret) est décrit dans [docs/protocol.md](./docs/protocol.md).
 
 ## Prérequis
 
@@ -33,7 +35,7 @@ cd domotique-bot-miniapp
 
 ```sh
 python3 -m venv venv
-./venv/bin/pip install aiohttp
+./venv/bin/pip install -r requirements.txt
 ```
 
 ### 3. Démarrer le serveur
@@ -154,6 +156,14 @@ Toutes les options passent par des variables d’environnement :
 | `MINIAPP_ROOT` | `./miniapp` | Dossier des fichiers statiques |
 | `MINIAPP_SECRET` | — | Secret partagé (prioritaire sur le fichier) |
 | `MINIAPP_SECRET_FILE` | `./secret` | Fichier contenant le secret |
+
+## Tests
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+Les tests utilisent uniquement la bibliothèque standard (`unittest`) et `aiohttp`.
 
 ## Vérification
 
