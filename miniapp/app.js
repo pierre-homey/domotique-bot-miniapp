@@ -95,6 +95,9 @@
   let activeActionId = null;
   const readingValues = new Map();
   const readingPaints = new Map();
+  const readingRefreshTimers = new Map();
+  const readingRefreshTokens = new Map();
+  const READING_REFRESH_POLL_MS = 2000;
   let categoryQuery = '';
   let scheduleCategoryId = null;
   let selectedActionId = null;
@@ -335,15 +338,30 @@
     readingPaints.get(readingId)?.();
   }
 
+  function invalidateReadingRefresh(readingId) {
+    clearTimeout(readingRefreshTimers.get(readingId));
+    readingRefreshTimers.delete(readingId);
+    const token = (readingRefreshTokens.get(readingId) || 0) + 1;
+    readingRefreshTokens.set(readingId, token);
+    return token;
+  }
+
+  function readingRefreshCurrent(readingId, token) {
+    return (readingRefreshTokens.get(readingId) || 0) === token;
+  }
+
   async function loadReading(reading, { haptic = false } = {}) {
     if (readingValues.get(reading.id)?.status === 'loading') return;
+    const token = invalidateReadingRefresh(reading.id);
     readingValues.set(reading.id, { status: 'loading' });
     paintReading(reading.id);
     try {
       const result = await api('/readings/read', { readingId: reading.id });
+      if (!readingRefreshCurrent(reading.id, token)) return;
       readingValues.set(reading.id, { status: 'ok', value: result.value, type: result.type });
       if (haptic) telegram?.HapticFeedback?.notificationOccurred('success');
     } catch {
+      if (!readingRefreshCurrent(reading.id, token)) return;
       readingValues.set(reading.id, { status: 'error' });
       if (haptic) telegram?.HapticFeedback?.notificationOccurred('error');
     }
@@ -373,12 +391,12 @@
   function formatReadingValue(reading, entry) {
     if (reading.type === 'image') {
       if (!entry) return { kind: 'hint', text: 'Voir' };
-      if (entry.status === 'loading') return { kind: 'loading' };
+      if (entry.status === 'loading' || entry.status === 'waiting') return { kind: 'loading' };
       if (entry.status === 'error') return { kind: 'error', text: 'Indisponible' };
       return { kind: 'hint', text: 'Voir' };
     }
     if (!entry) return null;
-    if (entry.status === 'loading') return { kind: 'loading' };
+    if (entry.status === 'loading' || entry.status === 'waiting') return { kind: 'loading' };
     if (entry.status === 'error') return { kind: 'error', text: 'Indisponible' };
     const { value, type } = entry;
     if (type === 'boolean') return { kind: 'badge', yes: value === true, text: value === true ? 'Oui' : 'Non' };
@@ -628,11 +646,52 @@
     return runStateForResult(result) || 'acknowledged';
   }
 
-  function refreshReadingById(readingId) {
+  function refreshReadingById(readingId, maxDelayMs = 0) {
     if (!readingId) return;
     const reading = readingFor(readingId);
     if (!reading) return;
-    loadReading(reading);
+    const current = readingValues.get(reading.id);
+    if (!(maxDelayMs > 0) || current?.status !== 'ok') {
+      loadReading(reading);
+      return;
+    }
+    const baseline = current.value;
+    const token = invalidateReadingRefresh(reading.id);
+    const startedAt = Date.now();
+    const interval = Math.min(READING_REFRESH_POLL_MS, maxDelayMs);
+    readingValues.set(reading.id, { status: 'waiting' });
+    paintReading(reading.id);
+    const finish = entry => {
+      if (!readingRefreshCurrent(reading.id, token)) return;
+      readingValues.set(reading.id, entry);
+      paintReading(reading.id);
+    };
+    const schedule = delay => {
+      const timer = setTimeout(async () => {
+        readingRefreshTimers.delete(reading.id);
+        if (!readingRefreshCurrent(reading.id, token)) return;
+        try {
+          const result = await api('/readings/read', { readingId: reading.id });
+          if (!readingRefreshCurrent(reading.id, token)) return;
+          const elapsed = Date.now() - startedAt;
+          if (result.value !== baseline || elapsed >= maxDelayMs) {
+            finish({ status: 'ok', value: result.value, type: result.type });
+            return;
+          }
+          schedule(Math.min(interval, maxDelayMs - elapsed));
+        } catch {
+          if (!readingRefreshCurrent(reading.id, token)) return;
+          const elapsed = Date.now() - startedAt;
+          if (elapsed >= maxDelayMs) {
+            finish({ status: 'error' });
+            return;
+          }
+          schedule(Math.min(interval, maxDelayMs - elapsed));
+        }
+      }, delay);
+      readingRefreshTimers.set(reading.id, timer);
+    };
+    schedule(interval);
   }
 
   async function runAction(actionId) {
@@ -648,7 +707,7 @@
       runPending = false;
       const state = runResultState(awaitReply, result.result);
       setRunButtonState(state);
-      refreshReadingById(result.refreshReadingId);
+      refreshReadingById(result.refreshReadingId, result.refreshReadingDelayMs);
       telegram?.HapticFeedback?.notificationOccurred(state === 'error' ? 'error' : 'success');
       runResetTimer = setTimeout(() => {
         runResetTimer = null;
@@ -671,7 +730,7 @@
       const result = await api('/run', { actionId });
       const state = runResultState(awaitReply, result.result);
       paintRunIconButton(button, state);
-      refreshReadingById(result.refreshReadingId);
+      refreshReadingById(result.refreshReadingId, result.refreshReadingDelayMs);
       telegram?.HapticFeedback?.notificationOccurred(state === 'error' ? 'error' : 'success');
       setTimeout(() => {
         paintRunIconButton(button, 'idle');
