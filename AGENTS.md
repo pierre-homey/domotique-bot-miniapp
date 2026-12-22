@@ -42,3 +42,4 @@ Le contrat entre les deux dépôts est décrit dans [docs/protocol.md](./docs/pr
 - Le nom du module contient un tiret : l’importer via `importlib.util.spec_from_file_location`.
 - `ROOT` est résolu à l’import ; les tests de fichiers statiques doivent remplacer `server.ROOT` temporairement.
 - Le relais est un singleton `RELAY` ; les tests doivent le réinitialiser entre les cas.
+- Accès à la VM Mini App de référence : le frontal `outscale@osc.verron.fr` (10.0.254.4) relaie vers la VM `outscale@10.0.1.4` (non joignable directement depuis le Mac). Utiliser un ProxyJump en propageant la clé : `ssh -i ~/.ssh/id_ed25519_homey_servers -J outscale@osc.verron.fr outscale@10.0.1.4` (`-A` fonctionne aussi si l’agent est chargé ; `-i` désigne la clé privée). Le service vit dans `/opt/alfred-miniapp` (`miniapp.env` contient `MINIAPP_SECRET`).
