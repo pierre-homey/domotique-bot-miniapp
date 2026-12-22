@@ -19,7 +19,7 @@ Seules les routes déclarées `public: true` dans `.homeycompose/app.json` de l�
 | Méthode | Route | Corps | Réponse |
 |---|---|---|---|
 | `POST` | `/state` | `{ initData }` | `{ categories, actions, readings, schedules, timezone }` |
-| `POST` | `/run` | `{ initData, actionId }` | `{ ok: true }` |
+| `POST` | `/run` | `{ initData, actionId }` | `{ ok: true, result?, refreshReadingId? }` |
 | `POST` | `/schedules/create` | `{ initData, actionId, kind, time, date? }` | programmation créée |
 | `POST` | `/schedules/:id/delete` | `{ initData }` | `{}` |
 | `POST` | `/readings/read` | `{ initData, readingId }` | `{ value, type, unit }` |
@@ -27,6 +27,19 @@ Seules les routes déclarées `public: true` dans `.homeycompose/app.json` de l�
 Toutes les requêtes de la Mini App transmettent `Telegram.WebApp.initData` dans le corps JSON. Homey vérifie la signature avec le token du bot et l’appartenance de la discussion avant de traiter la requête.
 
 Les routes publiques `/actions` et `/schedules` existent côté Homey mais ne sont pas appelées par la Mini App actuelle.
+
+### Réponse au lancement d’une action
+
+Chaque action du catalogue porte un booléen `awaitReply` (exposé par `/state`).
+
+- `awaitReply` absent ou `false` : `/run` répond immédiatement `{ "ok": true }`.
+- `awaitReply` à `true` : Homey déclenche le flow puis attend qu’une carte d’action « Répondre à l’action » (`respond_action`) fournisse un résultat via le `requestId` placé dans l’état du flow. `/run` répond `{ "ok": true, "result": "done" | "error" | "acknowledged" }`.
+- Sans réponse dans les 8 secondes (flow sans carte de réponse, action libellée `done`, `error` ou `acknowledged`), Homey répond `{ "ok": true, "result": "acknowledged" }`.
+- Le délai de 8 secondes reste sous le délai de requête WebSocket de 20 secondes.
+
+#### Lecture liée
+
+Une action peut être liée à une lecture de sa catégorie (configuré dans Homey). Homey est la seule source du lien : lors de `/run`, il ajoute `refreshReadingId` à la réponse pour demander à la Mini App de rafraîchir cette lecture. La Mini App ne lit pas le lien depuis l’état ; elle exécute uniquement la demande de Homey. Le champ est présent dès que la réponse de l’action est produite (`result` si `awaitReply`, sinon immédiatement).
 
 ## WebSocket
 

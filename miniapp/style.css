@@ -88,6 +88,7 @@ button { color: inherit; }
   .connection-state[data-active="true"] { animation: none; }
   .action-button.done .icon { animation: none; }
   .icon-action.done .icon { animation: none; }
+  .action-button.pending .icon, .icon-action.pending .icon { animation: none; }
 }
 
 .hero-avatar {
@@ -264,6 +265,11 @@ button { color: inherit; }
 .action-button.secondary { background: var(--surface); color: var(--link); box-shadow: inset 0 0 0 1px var(--line); }
 .action-button.done { background: #4fae4e; color: #ffffff; opacity: 1; }
 .action-button.done .icon { animation: check-pop .22s ease-out; }
+.action-button.error { background: var(--danger); color: #ffffff; opacity: 1; }
+.action-button.error .icon { animation: check-pop .22s ease-out; }
+.action-button.acknowledged { background: var(--surface); color: var(--link); box-shadow: inset 0 0 0 1px var(--line); opacity: 1; }
+.action-button.pending, .action-button.pending:disabled { opacity: 1; }
+.action-button.pending .icon, .icon-action.pending .icon { animation: reading-spin .8s linear infinite; }
 
 @keyframes check-pop {
   0% { transform: scale(.6); }
@@ -323,6 +329,10 @@ button { color: inherit; }
 .icon-action .icon { width: 17px; height: 17px; }
 .icon-action.done, .icon-action.done:disabled { background: #4fae4e; color: #ffffff; opacity: 1; }
 .icon-action.done .icon { animation: check-pop .22s ease-out; }
+.icon-action.error, .icon-action.error:disabled { background: var(--danger); color: #ffffff; opacity: 1; }
+.icon-action.error .icon { animation: check-pop .22s ease-out; }
+.icon-action.acknowledged, .icon-action.acknowledged:disabled { background: var(--surface); color: var(--link); box-shadow: inset 0 0 0 1px var(--line); opacity: 1; }
+.icon-action.pending, .icon-action.pending:disabled { opacity: 1; }
 .icon-only { background: transparent; color: var(--link); }
 .icon-only .icon { width: 19px; height: 19px; }
 .delete-schedule { color: var(--danger); }

@@ -24,6 +24,12 @@
     ],
     'player-play': ['M7 4v16l13 -8l-13 -8'],
     check: ['M5 12l5 5l10 -10'],
+    x: ['M18 6l-12 12', 'M6 6l12 12'],
+    clock: [
+      'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0',
+      'M12 7v5l3 3',
+    ],
+    'loader-2': ['M12 3a9 9 0 1 0 9 9'],
     'clock-plus': [
       'M20.984 12.535a9 9 0 1 0 -8.468 8.45',
       'M16 19h6',
@@ -578,60 +584,102 @@
     render();
   }
 
-  function setRunButtonDone(done) {
+  const RUN_STATES = {
+    idle: { icon: 'player-play', label: 'Lancer', className: '' },
+    pending: { icon: 'loader-2', label: 'En cours…', className: 'pending' },
+    launched: { icon: 'check', label: 'Lancé', className: 'done' },
+    done: { icon: 'check', label: 'Fait', className: 'done' },
+    error: { icon: 'x', label: 'Erreur', className: 'error' },
+    acknowledged: { icon: 'clock', label: 'Pris en compte', className: 'acknowledged' },
+  };
+  const RUN_CLASSES = ['pending', 'done', 'error', 'acknowledged'];
+
+  function runStateForResult(result) {
+    if (result === 'done' || result === 'error' || result === 'acknowledged') return result;
+    return null;
+  }
+
+  function setRunButtonState(state) {
     const button = byId('action-run');
     const iconHost = button.querySelector('[data-icon]');
     const label = button.querySelector('[data-label]');
-    button.classList.toggle('done', done);
-    button.disabled = done || runPending;
-    iconHost.dataset.icon = done ? 'check' : 'player-play';
-    iconHost.replaceChildren(svgIcon(iconHost.dataset.icon));
-    label.textContent = done ? 'Lancé' : 'Lancer';
+    const entry = RUN_STATES[state] || RUN_STATES.idle;
+    for (const name of RUN_CLASSES) button.classList.toggle(name, entry.className === name);
+    button.disabled = state !== 'idle' || runPending;
+    iconHost.dataset.icon = entry.icon;
+    iconHost.replaceChildren(svgIcon(entry.icon));
+    label.textContent = entry.label;
+  }
+
+  function paintRunIconButton(button, state) {
+    const entry = RUN_STATES[state] || RUN_STATES.idle;
+    for (const name of RUN_CLASSES) button.classList.toggle(name, entry.className === name);
+    button.replaceChildren(svgIcon(entry.icon));
   }
 
   function resetRunButton() {
     clearTimeout(runResetTimer);
     runResetTimer = null;
-    setRunButtonDone(false);
+    setRunButtonState('idle');
+  }
+
+  function runResultState(awaitReply, result) {
+    if (!awaitReply) return 'launched';
+    return runStateForResult(result) || 'acknowledged';
+  }
+
+  function refreshReadingById(readingId) {
+    if (!readingId) return;
+    const reading = readingFor(readingId);
+    if (!reading) return;
+    loadReading(reading);
   }
 
   async function runAction(actionId) {
     if (runPending || !actionId) return;
+    const action = actionFor(actionId);
+    const awaitReply = action?.awaitReply === true;
     runPending = true;
     clearTimeout(runResetTimer);
     runResetTimer = null;
-    setRunButtonDone(false);
+    setRunButtonState(awaitReply ? 'pending' : 'idle');
     try {
-      await api('/run', { actionId });
+      const result = await api('/run', { actionId });
       runPending = false;
-      setRunButtonDone(true);
-      telegram?.HapticFeedback?.notificationOccurred('success');
+      const state = runResultState(awaitReply, result.result);
+      setRunButtonState(state);
+      refreshReadingById(result.refreshReadingId);
+      telegram?.HapticFeedback?.notificationOccurred(state === 'error' ? 'error' : 'success');
       runResetTimer = setTimeout(() => {
         runResetTimer = null;
-        setRunButtonDone(false);
+        setRunButtonState('idle');
       }, 1800);
     } catch (error) {
       runPending = false;
-      setRunButtonDone(false);
+      setRunButtonState('idle');
       showNotice(error.message === 'unknown_action' ? 'Cette action n’est plus disponible.' : 'Impossible de lancer cette action.', true);
     }
   }
 
   async function runActionFromList(actionId, button) {
     if (!actionId || button.disabled) return;
+    const action = actionFor(actionId);
+    const awaitReply = action?.awaitReply === true;
     button.disabled = true;
+    if (awaitReply) paintRunIconButton(button, 'pending');
     try {
-      await api('/run', { actionId });
-      button.classList.add('done');
-      button.replaceChildren(svgIcon('check'));
-      telegram?.HapticFeedback?.notificationOccurred('success');
+      const result = await api('/run', { actionId });
+      const state = runResultState(awaitReply, result.result);
+      paintRunIconButton(button, state);
+      refreshReadingById(result.refreshReadingId);
+      telegram?.HapticFeedback?.notificationOccurred(state === 'error' ? 'error' : 'success');
       setTimeout(() => {
-        button.classList.remove('done');
-        button.replaceChildren(svgIcon('player-play'));
+        paintRunIconButton(button, 'idle');
         button.disabled = false;
       }, 1800);
     } catch (error) {
       button.disabled = false;
+      paintRunIconButton(button, 'idle');
       showNotice(error.message === 'unknown_action' ? 'Cette action n’est plus disponible.' : 'Impossible de lancer cette action.', true);
     }
   }
