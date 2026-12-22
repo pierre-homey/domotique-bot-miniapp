@@ -39,7 +39,7 @@ Chaque action du catalogue porte un booléen `awaitReply` (exposé par `/state`)
 
 #### Lecture liée
 
-Une action peut être liée à une lecture de sa catégorie (configuré dans Homey). Homey est la seule source du lien : lors de `/run`, il ajoute `refreshReadingId` à la réponse pour demander à la Mini App de rafraîchir cette lecture. La Mini App ne lit pas le lien depuis l’état ; elle exécute uniquement la demande de Homey. Le champ est présent dès que la réponse de l’action est produite (`result` si `awaitReply`, sinon immédiatement).
+Une action qui attend une réponse (`awaitReply` à `true`) peut être liée à une lecture de sa catégorie (configuré dans Homey). Homey est la seule source du lien : lors de `/run`, il ajoute `refreshReadingId` à la réponse pour demander à la Mini App de rafraîchir cette lecture. La Mini App ne lit pas le lien depuis l’état ; elle exécute uniquement la demande de Homey. Le champ n’est présent que si l’action attend une réponse (`result` dans la réponse de `/run`).
 
 Homey peut aussi fournir `refreshReadingDelayMs` (délai maximum configuré dans Homey, 0 à 120 secondes). La Mini App affiche un chargement sur la lecture et la relit toutes les 2 secondes (ou selon ce délai s’il est inférieur à 2 secondes) jusqu’à ce que la valeur change, sans dépasser ce délai maximum. Si la valeur n’a pas changé à l’échéance, elle affiche la dernière valeur relue.
 
