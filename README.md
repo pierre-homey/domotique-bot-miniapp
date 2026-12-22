@@ -143,7 +143,7 @@ Le bouton de menu Telegram et les liens `/app` utilisent ensuite cette adresse.
 1. Créez un bot avec [@BotFather](https://t.me/BotFather) et récupérez son token.
 2. Dans les réglages Homey, section **Bot Telegram**, collez le token et enregistrez.
 3. Envoyez `/start` en privé au bot, puis approuvez la discussion dans les réglages Homey.
-4. Pour les groupes : ajoutez le bot comme administrateur, envoyez `/join`, approuvez dans Homey, puis déclarez l’adresse de votre serveur comme **Main Mini App** dans BotFather (Telegram exige cette déclaration pour transmettre le contexte de groupe).
+4. Pour les groupes : envoyez `/join` et approuvez dans Homey ; les groupes associés reçoivent les messages envoyés par les flows, mais la Mini App s’ouvre uniquement en discussion privée (dans un groupe, `/app` renvoie vers la discussion privée du bot).
 
 ## Configuration
 

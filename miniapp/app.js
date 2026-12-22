@@ -973,8 +973,7 @@
     const messages = {
       telegram_chat_not_linked: 'Cette discussion Telegram n’est pas associée dans les réglages Homey.',
       telegram_chat_disabled: 'Cette discussion Telegram est temporairement désactivée dans les réglages Homey.',
-      telegram_group_admin_required: 'Le bot doit être administrateur de ce groupe pour vérifier ses membres.',
-      telegram_user_not_in_group: 'Ton compte Telegram ne fait pas partie du groupe associé.',
+      telegram_private_only: 'La Mini App s’ouvre uniquement en discussion privée. Ouvre-la depuis ta discussion privée avec le bot.',
       telegram_auth_invalid: 'La session Telegram a expiré. Ferme puis rouvre l’application.',
       homey_offline: 'Homey n’est pas connecté au serveur de la Mini App.',
       homey_timeout: 'Homey n’a pas répondu à temps.',

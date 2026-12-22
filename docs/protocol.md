@@ -24,7 +24,7 @@ Seules les routes déclarées `public: true` dans `.homeycompose/app.json` de l�
 | `POST` | `/schedules/:id/delete` | `{ initData }` | `{}` |
 | `POST` | `/readings/read` | `{ initData, readingId }` | `{ value, type, unit }` |
 
-Toutes les requêtes de la Mini App transmettent `Telegram.WebApp.initData` dans le corps JSON. Homey vérifie la signature avec le token du bot et l’appartenance de la discussion avant de traiter la requête.
+Toutes les requêtes de la Mini App transmettent `Telegram.WebApp.initData` dans le corps JSON. Homey vérifie la signature avec le token du bot et l’appartenance de la discussion avant de traiter la requête. La Mini App fonctionne uniquement dans une discussion privée associée : depuis un groupe, Homey renvoie `403` avec `{ "error": "telegram_private_only" }`.
 
 Les routes publiques `/actions` et `/schedules` existent côté Homey mais ne sont pas appelées par la Mini App actuelle.
 
