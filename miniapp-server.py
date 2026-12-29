@@ -27,6 +27,7 @@ import asyncio
 import json
 import os
 import secrets
+import signal
 import time
 from pathlib import Path
 
@@ -35,6 +36,7 @@ from aiohttp import WSMsgType, web
 API_PREFIX = "/api/app/fr.tools.telegram"
 REQUEST_TIMEOUT = 20.0
 PING_INTERVAL = 30.0
+SHUTDOWN_TIMEOUT = 5.0
 MAX_BODY = 2 * 1024 * 1024
 PRIVATE_FILES = {"secret", "miniapp.env", "miniapp-server.py"}
 PRIVATE_SUFFIXES = {".py", ".env", ".log", ".service", ".conf"}
@@ -100,6 +102,15 @@ class Relay:
                 future.set_exception(ConnectionError("homey_disconnected"))
         self.pending.clear()
 
+    async def close(self) -> None:
+        """Close the Homey WebSocket so the server can stop on SIGTERM."""
+        ws = self.ws
+        if ws is not None and not ws.closed:
+            try:
+                await ws.close(code=1001, message=b"going_away")
+            except Exception:
+                pass
+
     def resolve(self, request_id: str, status: int, body) -> None:
         future = self.pending.pop(request_id, None)
         if future is not None and not future.done():
@@ -137,7 +148,14 @@ RELAY = Relay()
 async def handle_ws(request: web.Request) -> web.StreamResponse:
     ws = web.WebSocketResponse(heartbeat=None, max_msg_size=MAX_BODY)
     await ws.prepare(request)
+    try:
+        return await _serve_ws(request, ws)
+    except asyncio.CancelledError:
+        await ws.close(code=1001, message=b"going_away")
+        raise
 
+
+async def _serve_ws(request: web.Request, ws: web.WebSocketResponse) -> web.StreamResponse:
     try:
         first = await asyncio.wait_for(ws.receive(), 10.0)
     except asyncio.TimeoutError:
@@ -250,7 +268,31 @@ def build_app() -> web.Application:
     app.router.add_get("/status", handle_status)
     app.router.add_route("*", f"{API_PREFIX}/{{tail:.*}}", handle_api)
     app.router.add_get("/{tail:.*}", handle_static)
+    app.on_shutdown.append(_shutdown)
     return app
+
+
+async def _shutdown(_: web.Application) -> None:
+    # Homey keeps its WebSocket open: close it so the server can stop promptly.
+    await RELAY.close()
+
+
+async def _run(app: web.Application) -> None:
+    loop = asyncio.get_running_loop()
+    stop = asyncio.Event()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            loop.add_signal_handler(sig, stop.set)
+        except NotImplementedError:  # pragma: no cover - not on Windows
+            pass
+    runner = web.AppRunner(app, shutdown_timeout=SHUTDOWN_TIMEOUT)
+    await runner.setup()
+    site = web.TCPSite(runner, BIND, PORT)
+    await site.start()
+    try:
+        await stop.wait()
+    finally:
+        await runner.cleanup()
 
 
 def main() -> int:
@@ -258,7 +300,10 @@ def main() -> int:
     if SECRET_GENERATED:
         print("Secret généré et enregistré dans " + str(SECRET_FILE), flush=True)
         print("Secret partagé à recopier dans les réglages Homey : " + SECRET, flush=True)
-    web.run_app(build_app(), host=BIND, port=PORT, print=None)
+    try:
+        asyncio.run(_run(build_app()))
+    except KeyboardInterrupt:  # pragma: no cover
+        pass
     return 0
 
 
