@@ -102,6 +102,7 @@
   let scheduleCategoryId = null;
   let selectedActionId = null;
   let scheduleKind = 'once';
+  let scheduleEditing = false;
   let scheduleReturnView = 'categories-view';
   let noticeTimer;
   let runResetTimer;
@@ -568,8 +569,9 @@
     byId('action-schedule-empty').hidden = !schedulable;
     const single = schedulable && action?.scheduleMode === 'single';
     const modeNote = byId('action-schedule-mode-note');
-    modeNote.textContent = single ? 'Programmation unique : une nouvelle programmation remplace l’existante.' : '';
+    modeNote.textContent = single ? 'Programmation unique : modifier remplace l’existante.' : '';
     modeNote.hidden = !single;
+    byId('action-schedule').querySelector('span:not([data-icon])').textContent = existingSingleSchedule(action) ? 'Modifier' : 'Programmer';
     resetRunButton();
     if (schedulable) {
       renderActionSchedules();
@@ -615,9 +617,16 @@
   function openActionFromStartParam() {
     const param = startParamValue();
     if (!param || !/^[A-Za-z0-9_-]{1,64}$/.test(param)) return;
-    const action = state.actions.find(item => item.id === param);
+    const scheduleMatch = param.match(/^schedule_(a_[a-f0-9]{6})$/);
+    const actionId = scheduleMatch ? scheduleMatch[1] : param;
+    const action = state.actions.find(item => item.id === actionId);
     if (!action) return;
     activeCategoryId = action.categoryId;
+    if (scheduleMatch) {
+      if (action.schedulable === false) return openAction(action.id);
+      openSchedule(action.id);
+      return;
+    }
     openAction(action.id);
   }
 
@@ -833,6 +842,23 @@
     showView('schedule-view');
   }
 
+  function localTimeString(iso) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: state.timezone,
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date(iso));
+    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return `${values.hour}:${values.minute}`;
+  }
+
+  function existingSingleSchedule(action) {
+    if (!action || action.scheduleMode !== 'single') return null;
+    const schedules = state.schedules
+      .filter(schedule => schedule.actionId === action.id)
+      .sort((left, right) => String(left.nextRun).localeCompare(String(right.nextRun)));
+    return schedules[0] || null;
+  }
+
   function openScheduleConfig() {
     const action = actionFor(selectedActionId);
     const category = action ? categoryFor(action.categoryId) : null;
@@ -844,20 +870,34 @@
     byId('schedule-date').max = addDays(byId('schedule-date').min, 366);
     byId('schedule-date').value = byId('schedule-date').min;
     byId('schedule-time').value = '07:00';
+    const existing = existingSingleSchedule(action);
+    const editing = Boolean(existing);
+    byId('schedule-title').textContent = editing ? 'Modifier la programmation' : 'Programmer';
+    byId('schedule-submit').textContent = editing ? 'Enregistrer' : 'Programmer';
+    scheduleEditing = editing;
+    if (existing) {
+      setScheduleKind(existing.kind === 'daily' ? 'daily' : 'once');
+      if (existing.kind === 'daily') {
+        byId('schedule-time').value = cronTime(existing.offsetMinutes > 0 ? existing.requestedExpr : existing.expr) || '07:00';
+      } else {
+        const source = existing.offsetMinutes > 0 && existing.requestedAt ? existing.requestedAt : existing.at;
+        byId('schedule-date').value = dayString(new Date(source));
+        byId('schedule-time').value = localTimeString(source);
+      }
+    }
     const offset = Number.isInteger(action?.offsetMinutes) && action.offsetMinutes > 0 ? action.offsetMinutes : 0;
     const offsetNote = byId('schedule-offset-note');
     offsetNote.textContent = offset > 0 ? `Offset de ${offset} min : l’action s’exécutera ${offset} min avant l’heure choisie.` : '';
     offsetNote.hidden = offset === 0;
     const single = action?.scheduleMode === 'single';
     const singleNote = byId('schedule-single-note');
-    const hasExisting = single && state.schedules.some(schedule => schedule.actionId === action.id);
     singleNote.textContent = single
-      ? (hasExisting
-        ? 'Cette action n’accepte qu’une programmation : celle-ci remplacera l’existante.'
+      ? (editing
+        ? 'Cette action n’accepte qu’une programmation : cette modification remplace l’existante.'
         : 'Cette action n’accepte qu’une programmation.')
       : '';
     singleNote.hidden = !single;
-    setScheduleKind('once');
+    if (!editing) setScheduleKind('once');
   }
 
   async function submitSchedule(event) {
@@ -877,16 +917,16 @@
         ...(scheduleKind === 'once' ? { date: byId('schedule-date').value } : {}),
       };
       const action = actionFor(selectedActionId);
-      const replaced = action?.scheduleMode === 'single'
-        && state.schedules.some(schedule => schedule.actionId === action.id);
+      const edited = Boolean(existingSingleSchedule(action));
       await api('/schedules/create', payload);
       if (action) {
         activeCategoryId = action.categoryId;
         activeActionId = action.id;
       }
       await loadState();
+      scheduleEditing = false;
       showView('action-view');
-      showNotice(replaced ? 'Programmation remplacée.' : 'Programmation enregistrée.');
+      showNotice(edited ? 'Programmation modifiée.' : 'Programmation enregistrée.');
       telegram?.HapticFeedback?.notificationOccurred('success');
     } catch (error) {
       const messages = {
@@ -937,7 +977,7 @@
     else resetRunButton();
     if (telegram?.MainButton) {
       if (schedule) {
-        telegram.MainButton.setText('Programmer');
+        telegram.MainButton.setText(scheduleEditing ? 'Enregistrer' : 'Programmer');
         telegram.MainButton.show();
       } else {
         telegram.MainButton.hide();
@@ -948,7 +988,10 @@
   }
 
   function goBack() {
-    if (!byId('schedule-view').hidden) showView(scheduleReturnView);
+    if (!byId('schedule-view').hidden) {
+      scheduleEditing = false;
+      showView(scheduleReturnView);
+    }
     else if (!byId('schedule-action-view').hidden) showView('schedule-category-view');
     else if (!byId('schedule-category-view').hidden) showView('categories-view');
     else if (!byId('action-view').hidden) showView('actions-view');
