@@ -602,6 +602,25 @@
     render();
   }
 
+  function startParamValue() {
+    const params = telegram?.initDataUnsafe;
+    const candidates = [
+      params?.start_param,
+      new URLSearchParams(window.location.search).get('tgWebAppStartParam'),
+      new URLSearchParams(window.location.hash.slice(1)).get('tgWebAppStartParam'),
+    ];
+    return candidates.find(value => typeof value === 'string' && value) ?? '';
+  }
+
+  function openActionFromStartParam() {
+    const param = startParamValue();
+    if (!param || !/^[A-Za-z0-9_-]{1,64}$/.test(param)) return;
+    const action = state.actions.find(item => item.id === param);
+    if (!action) return;
+    activeCategoryId = action.categoryId;
+    openAction(action.id);
+  }
+
   const RUN_STATES = {
     idle: { icon: 'player-play', label: 'Lancer', className: '' },
     pending: { icon: 'loader-2', label: 'En cours…', className: 'pending' },
@@ -969,11 +988,13 @@
     byId('connection-state').dataset.active = 'false';
     return;
   }
-  loadState().catch(error => {
+  loadState().then(openActionFromStartParam).catch(error => {
     const messages = {
       telegram_chat_not_linked: 'Cette discussion Telegram n’est pas associée dans les réglages Homey.',
       telegram_chat_disabled: 'Cette discussion Telegram est temporairement désactivée dans les réglages Homey.',
       telegram_private_only: 'La Mini App s’ouvre uniquement en discussion privée. Ouvre-la depuis ta discussion privée avec le bot.',
+      telegram_group_admin_required: 'Le bot doit être administrateur de ce groupe pour vérifier ses membres.',
+      telegram_user_not_in_group: 'Ton compte Telegram ne fait pas partie du groupe associé.',
       telegram_auth_invalid: 'La session Telegram a expiré. Ferme puis rouvre l’application.',
       homey_offline: 'Homey n’est pas connecté au serveur de la Mini App.',
       homey_timeout: 'Homey n’a pas répondu à temps.',
